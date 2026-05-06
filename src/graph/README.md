@@ -17,6 +17,19 @@
 
 Cities connected by roads, flights, or one-way dependencies.
 
+## Shortest path structures
+
+For unweighted graphs, BFS is the first structure-aware shortest path tool because every edge has equal cost.
+For weighted graphs with non-negative weights, the usual support structure is a min heap or priority queue that always expands the cheapest known frontier first.
+The important interview skill is not memorizing names alone, but identifying whether edge weights change the frontier rule.
+
+## Minimum spanning tree structures
+
+For MST-style questions, two common structural choices appear.
+Kruskal-style processing uses an edge list, sorting, and union find to avoid cycles.
+Prim-style processing uses an adjacency list plus a min heap to repeatedly grow the tree with the cheapest connecting edge.
+The structure choice depends on whether the input is easier to reason about as edges or neighbor lists.
+
 ### Common mistakes
 
 - Forgetting whether the graph is directed.

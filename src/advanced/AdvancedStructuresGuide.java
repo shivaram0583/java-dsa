@@ -3,8 +3,9 @@ package advanced;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -41,6 +42,30 @@ public class AdvancedStructuresGuide {
         }
     }
 
+    static class MaxStack {
+        private final ArrayDeque<Integer> stack = new ArrayDeque<>();
+        private final ArrayDeque<Integer> maxes = new ArrayDeque<>();
+
+        public void push(int value) {
+            stack.push(value);
+            if (maxes.isEmpty() || value >= maxes.peek()) {
+                maxes.push(value);
+            }
+        }
+
+        public int pop() {
+            int removed = stack.pop();
+            if (removed == maxes.peek()) {
+                maxes.pop();
+            }
+            return removed;
+        }
+
+        public int peekMax() {
+            return maxes.peek();
+        }
+    }
+
     static class QueueUsingStacks {
         private final ArrayDeque<Integer> newest = new ArrayDeque<>();
         private final ArrayDeque<Integer> oldest = new ArrayDeque<>();
@@ -60,6 +85,25 @@ public class AdvancedStructuresGuide {
                     oldest.push(newest.pop());
                 }
             }
+        }
+    }
+
+    static class StackUsingQueue {
+        private final Queue<Integer> queue = new ArrayDeque<>();
+
+        public void push(int value) {
+            queue.offer(value);
+            for (int count = 0; count < queue.size() - 1; count++) {
+                queue.offer(queue.poll());
+            }
+        }
+
+        public int pop() {
+            return queue.remove();
+        }
+
+        public int top() {
+            return queue.element();
         }
     }
 
@@ -237,6 +281,43 @@ public class AdvancedStructuresGuide {
         }
     }
 
+    static class AllOneSketch {
+        private final Map<String, Integer> counts = new HashMap<>();
+        private final Map<Integer, LinkedHashSet<String>> groups = new HashMap<>();
+        private int minCount;
+        private int maxCount;
+
+        public void inc(String key) {
+            int oldCount = counts.getOrDefault(key, 0);
+            int newCount = oldCount + 1;
+            counts.put(key, newCount);
+
+            if (oldCount > 0) {
+                LinkedHashSet<String> oldGroup = groups.get(oldCount);
+                oldGroup.remove(key);
+                if (oldGroup.isEmpty() && minCount == oldCount) {
+                    minCount = newCount;
+                }
+            }
+
+            groups.computeIfAbsent(newCount, ignored -> new LinkedHashSet<>()).add(key);
+            maxCount = Math.max(maxCount, newCount);
+            if (minCount == 0 || newCount < minCount) {
+                minCount = newCount;
+            }
+        }
+
+        public String getMaxKey() {
+            LinkedHashSet<String> group = groups.get(maxCount);
+            return group == null || group.isEmpty() ? "" : group.iterator().next();
+        }
+
+        public String getMinKey() {
+            LinkedHashSet<String> group = groups.get(minCount);
+            return group == null || group.isEmpty() ? "" : group.iterator().next();
+        }
+    }
+
     public static void main(String[] args) {
         MinStack minStack = new MinStack();
         minStack.push(5);
@@ -246,10 +327,25 @@ public class AdvancedStructuresGuide {
         minStack.pop();
         System.out.println("Min after pop: " + minStack.getMin());
 
+        MaxStack maxStack = new MaxStack();
+        maxStack.push(3);
+        maxStack.push(9);
+        maxStack.push(5);
+        System.out.println("MaxStack maximum: " + maxStack.peekMax());
+        maxStack.pop();
+        System.out.println("MaxStack maximum after pop: " + maxStack.peekMax());
+
         QueueUsingStacks queue = new QueueUsingStacks();
         queue.offer(10);
         queue.offer(20);
         System.out.println("Queue using stacks poll: " + queue.poll());
+
+        StackUsingQueue stackUsingQueue = new StackUsingQueue();
+        stackUsingQueue.push(11);
+        stackUsingQueue.push(22);
+        stackUsingQueue.push(33);
+        System.out.println("Stack using queue top: " + stackUsingQueue.top());
+        System.out.println("Stack using queue pop: " + stackUsingQueue.pop());
 
         MedianFinder medianFinder = new MedianFinder();
         medianFinder.addNum(5);
@@ -284,10 +380,15 @@ public class AdvancedStructuresGuide {
         designHashMap.put(9, 99);
         System.out.println("DesignHashMap get 9: " + designHashMap.get(9));
 
-        System.out.println("Max Stack idea: stack plus ordered support or doubly linked list plus tree map.");
-        System.out.println("Stack using Queue idea: rotate queue after push so the newest element stays at the front.");
+        AllOneSketch allOne = new AllOneSketch();
+        allOne.inc("java");
+        allOne.inc("java");
+        allOne.inc("tree");
+        System.out.println("All O(1) sketch max key: " + allOne.getMaxKey());
+        System.out.println("All O(1) sketch min key: " + allOne.getMinKey());
+
         System.out.println("Sliding Window Deque idea: keep candidate indices in decreasing order.");
-        System.out.println("All O(1) Data Structure idea: doubly linked buckets grouped by frequency plus key-to-bucket map.");
+        System.out.println("All O(1) Data Structure production idea: use a doubly linked list of frequency buckets for true O(1) min and max updates.");
         System.out.println("Skip List idea: layered linked lists for probabilistic logarithmic search.");
         System.out.println("Bloom Filter theory: multiple hashes into a bit array with false positives but no false negatives for inserted items.");
         System.out.println("Rope theory: tree-based string representation for efficient concatenation and slicing on huge text.");

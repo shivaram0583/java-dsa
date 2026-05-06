@@ -3,6 +3,7 @@ package collections.map;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,6 +38,11 @@ public class MapGuide {
         treeMap.put(1, "one");
         treeMap.put(2, "two");
         System.out.println("TreeMap: " + treeMap);
+
+        Hashtable<String, String> hashtable = new Hashtable<>();
+        hashtable.put("sync", "legacy");
+        hashtable.put("nulls", "not allowed");
+        System.out.println("Hashtable: " + hashtable);
 
         WeakHashMap<Object, String> weakHashMap = new WeakHashMap<>();
         Object weakKey = new Object();

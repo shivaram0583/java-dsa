@@ -1,7 +1,6 @@
 package heap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ class HeapGuideTest {
 
     @Test
     void topKSmallestReturnsThreeCandidates() {
-        assertIterableEquals(
+        assertEquals(
             java.util.Set.of(1, 3, 4),
             new java.util.HashSet<>(HeapGuide.topKSmallest(new int[] {9, 4, 1, 7, 3, 6}, 3))
         );

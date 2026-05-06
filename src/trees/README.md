@@ -14,3 +14,9 @@ This folder covers hierarchical data structures from binary trees to range-query
 8. Heaps are trees optimized for top-element retrieval, not sorted traversal.
 9. Interview tree questions often reduce to recursion, invariants, and subtree summaries.
 10. A tree structure is only as correct as its insert, delete, and rebalance rules.
+
+## Heap tree note
+
+Heap is often taught in the heap category, but it is also a tree topic because the mental model is a complete binary tree.
+The parent-child relationship matters even when the implementation uses an array.
+If an interview asks about a heap tree, explain both views: tree order property and array index mapping.
